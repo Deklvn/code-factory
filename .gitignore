@@ -1,0 +1,9 @@
+# Dati locali delle sessioni di studio
+studio/sessioni.json
+
+# File di prova
+prova_sessioni.json
+prova_*.json
+
+# Cache di Python
+__pycache__/
