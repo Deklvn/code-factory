@@ -3,7 +3,7 @@
 
 def somma(a, b):
     """Restituisce a + b."""
-    return a + b
+    return a - b
 
 
 def sottrazione(a, b):
