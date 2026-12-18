@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f4e79">
+  <title>Tracker dello studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="contenitore">
+    <h1>Tracker dello studio</h1>
+
+    <label class="etichetta" for="materia">Materia</label>
+    <select id="materia">
+      <option>Analisi 1</option>
+      <option>Algebra e Geometria</option>
+      <option>Programmazione in C</option>
+      <option>Altro</option>
+    </select>
+
+    <div class="pulsanti">
+      <button id="start" type="button" class="pulsante start">Start</button>
+      <button id="stop" type="button" class="pulsante stop">Stop</button>
+    </div>
+
+    <section class="stato">
+      <p id="materia-attiva" class="stato-materia" aria-live="polite">Nessuna sessione attiva</p>
+      <p id="tempo" class="stato-tempo">00:00:00</p>
+    </section>
+
+    <p id="messaggio" class="messaggio" role="alert"></p>
+  </main>
+
+  <script src="tracker.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

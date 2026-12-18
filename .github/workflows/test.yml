@@ -13,5 +13,13 @@ jobs:
           python-version: "3.14"
       - name: Installa pytest
         run: python -m pip install pytest
-      - name: Esegui i test
+      - name: Esegui i test Python
         run: python -m pytest -v
+      # I test JavaScript girano anche se falliscono quelli Python.
+      - uses: actions/setup-node@v5
+        if: ${{ !cancelled() }}
+        with:
+          node-version: "24"
+      - name: Esegui i test JavaScript
+        if: ${{ !cancelled() }}
+        run: node --test "tests/**/*.test.js"
