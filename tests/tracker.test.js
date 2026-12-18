@@ -3,6 +3,12 @@ const assert = require("node:assert/strict");
 
 const {
   CHIAVE,
+  CHIAVE_MATERIE,
+  MATERIE_PREDEFINITE,
+  FRASI_MOTIVAZIONALI,
+  fraseMotivazionale,
+  elencoMaterie,
+  aggiungiMateria,
   caricaSessioni,
   sessioneAttiva,
   avvia,
@@ -135,6 +141,83 @@ test("formattaDurata scrive ore, minuti e secondi a due cifre", () => {
 test("dati salvati non validi vengono ignorati", () => {
   assert.deepEqual(caricaSessioni(creaArchivio({ [CHIAVE]: "{non json" })), []);
   assert.deepEqual(caricaSessioni(creaArchivio({ [CHIAVE]: '{"a":1}' })), []);
+});
+
+test("l'elenco parte dalle materie predefinite", () => {
+  assert.deepEqual(elencoMaterie(creaArchivio()), [
+    "Analisi 1",
+    "Algebra e Geometria",
+    "Programmazione in C",
+    "Altro",
+  ]);
+});
+
+test("aggiungiMateria aggiunge in fondo all'elenco e salva", () => {
+  const archivio = creaArchivio();
+  assert.equal(aggiungiMateria("Fisica 1", archivio), "Fisica 1");
+  aggiungiMateria("Inglese", archivio);
+
+  assert.deepEqual(elencoMaterie(archivio), [...MATERIE_PREDEFINITE, "Fisica 1", "Inglese"]);
+  assert.deepEqual(JSON.parse(archivio.getItem(CHIAVE_MATERIE)), ["Fisica 1", "Inglese"]);
+});
+
+test("aggiungiMateria pulisce gli spazi del nome", () => {
+  const archivio = creaArchivio();
+  assert.equal(aggiungiMateria("  Fisica    Tecnica ", archivio), "Fisica Tecnica");
+});
+
+test("aggiungiMateria rifiuta un nome vuoto", () => {
+  const archivio = creaArchivio();
+  assert.throws(() => aggiungiMateria("   ", archivio), /vuoto/);
+  assert.throws(() => aggiungiMateria(undefined, archivio), /vuoto/);
+  assert.equal(archivio.getItem(CHIAVE_MATERIE), null);
+});
+
+test("aggiungiMateria rifiuta un nome troppo lungo", () => {
+  const archivio = creaArchivio();
+  assert.throws(() => aggiungiMateria("x".repeat(41), archivio), /40 caratteri/);
+  assert.equal(aggiungiMateria("x".repeat(40), archivio).length, 40);
+});
+
+test("aggiungiMateria rifiuta i doppioni, anche con maiuscole diverse", () => {
+  const archivio = creaArchivio();
+  assert.throws(() => aggiungiMateria("analisi 1", archivio), /già nell'elenco/);
+  aggiungiMateria("Fisica 1", archivio);
+  assert.throws(() => aggiungiMateria("FISICA 1", archivio), /già nell'elenco/);
+  assert.equal(elencoMaterie(archivio).length, MATERIE_PREDEFINITE.length + 1);
+});
+
+test("si può avviare una sessione con una materia aggiunta", () => {
+  const archivio = creaArchivio();
+  const materia = aggiungiMateria("Fisica 1", archivio);
+  assert.equal(avvia(materia, ORE_9, archivio).materia, "Fisica 1");
+});
+
+test("materie salvate non valide vengono ignorate", () => {
+  assert.deepEqual(
+    elencoMaterie(creaArchivio({ [CHIAVE_MATERIE]: "{non json" })),
+    MATERIE_PREDEFINITE
+  );
+  assert.deepEqual(
+    elencoMaterie(creaArchivio({ [CHIAVE_MATERIE]: '["Fisica 1", 3, null]' })),
+    [...MATERIE_PREDEFINITE, "Fisica 1"]
+  );
+});
+
+test("fraseMotivazionale restituisce una frase dell'elenco", () => {
+  assert.ok(FRASI_MOTIVAZIONALI.length >= 2);
+  for (const valore of [0, 0.25, 0.5, 0.999999]) {
+    assert.ok(FRASI_MOTIVAZIONALI.includes(fraseMotivazionale(null, () => valore)));
+  }
+  assert.ok(FRASI_MOTIVAZIONALI.includes(fraseMotivazionale()));
+});
+
+test("fraseMotivazionale non ripete la frase precedente", () => {
+  for (const precedente of FRASI_MOTIVAZIONALI) {
+    for (const valore of [0, 0.5, 0.999999]) {
+      assert.notEqual(fraseMotivazionale(precedente, () => valore), precedente);
+    }
+  }
 });
 
 test("senza archivio esplicito usa il localStorage globale", () => {

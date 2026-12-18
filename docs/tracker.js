@@ -10,9 +10,57 @@
 // usare un altro oggetto con getItem/setItem al posto del localStorage (nei test).
 
 const CHIAVE = "sessioni-studio";
+const CHIAVE_MATERIE = "materie-studio";
+const MATERIE_PREDEFINITE = [
+  "Analisi 1",
+  "Algebra e Geometria",
+  "Programmazione in C",
+  "Altro",
+];
+const LUNGHEZZA_MASSIMA_MATERIA = 40;
 
 function archivioPredefinito() {
   return globalThis.localStorage;
+}
+
+function caricaMaterieAggiunte(archivio) {
+  const testo = archivio.getItem(CHIAVE_MATERIE);
+  if (!testo) return [];
+  try {
+    const materie = JSON.parse(testo);
+    return Array.isArray(materie) ? materie.filter((m) => typeof m === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+// Restituisce tutte le materie: prima le predefinite, poi quelle aggiunte.
+function elencoMaterie(archivio = archivioPredefinito()) {
+  return [...MATERIE_PREDEFINITE, ...caricaMaterieAggiunte(archivio)];
+}
+
+// Aggiunge una nuova materia all'elenco e restituisce il nome salvato.
+function aggiungiMateria(nome, archivio = archivioPredefinito()) {
+  if (typeof nome !== "string" || nome.trim() === "") {
+    throw new Error("Il nome della materia non può essere vuoto.");
+  }
+  const pulito = nome.trim().replace(/\s+/g, " ");
+  if (pulito.length > LUNGHEZZA_MASSIMA_MATERIA) {
+    throw new Error(
+      `Il nome della materia può avere al massimo ${LUNGHEZZA_MASSIMA_MATERIA} caratteri.`
+    );
+  }
+  const giaPresente = elencoMaterie(archivio).some(
+    (m) => m.toLocaleLowerCase("it") === pulito.toLocaleLowerCase("it")
+  );
+  if (giaPresente) {
+    throw new Error(`La materia "${pulito}" è già nell'elenco.`);
+  }
+
+  const aggiunte = caricaMaterieAggiunte(archivio);
+  aggiunte.push(pulito);
+  archivio.setItem(CHIAVE_MATERIE, JSON.stringify(aggiunte));
+  return pulito;
 }
 
 function caricaSessioni(archivio = archivioPredefinito()) {
@@ -106,10 +154,39 @@ function formattaDurata(millisecondi) {
   return [ore, minuti, secondi].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
+const FRASI_MOTIVAZIONALI = [
+  "Un'ora di studio oggi vale tre ore di panico prima dell'esame.",
+  "Non serve essere perfetti, serve essere costanti.",
+  "Ogni esercizio che finisci è un esercizio in meno all'esame.",
+  "Il tuo io del giorno dell'esame ti ringrazierà.",
+  "Inizia con 25 minuti: il difficile è solo cominciare.",
+  "Anche i limiti notevoli, prima o poi, diventano notevolmente facili.",
+  "Un segmentation fault oggi è un bug in meno domani.",
+  "Le matrici non si invertono da sole: forza!",
+  "Piccoli passi ogni giorno fanno grandi risultati a fine semestre.",
+  "Chiudi i social, apri il libro: ce la puoi fare.",
+  "Non hai bisogno di motivazione, hai bisogno di cominciare. La motivazione arriva dopo.",
+  "Ogni esperto è stato un principiante che non ha mollato.",
+];
+
+// Sceglie una frase a caso, diversa da `precedente` quando possibile.
+// `casuale` restituisce un numero in [0, 1); di default è Math.random.
+function fraseMotivazionale(precedente = null, casuale = Math.random) {
+  const candidate = FRASI_MOTIVAZIONALI.filter((frase) => frase !== precedente);
+  const indice = Math.min(Math.floor(casuale() * candidate.length), candidate.length - 1);
+  return candidate[indice];
+}
+
 // In Node (test) esporta le funzioni; nel browser restano globali per app.js.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     CHIAVE,
+    CHIAVE_MATERIE,
+    MATERIE_PREDEFINITE,
+    FRASI_MOTIVAZIONALI,
+    fraseMotivazionale,
+    elencoMaterie,
+    aggiungiMateria,
     caricaSessioni,
     sessioneAttiva,
     avvia,

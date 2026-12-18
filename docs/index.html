@@ -19,6 +19,13 @@
       <option>Altro</option>
     </select>
 
+    <form id="nuova-materia" class="nuova-materia">
+      <label class="visualmente-nascosto" for="nome-materia">Nuova materia</label>
+      <input id="nome-materia" type="text" maxlength="40" autocomplete="off"
+             placeholder="Aggiungi una materia…" enterkeyhint="done">
+      <button type="submit" class="pulsante secondario">Aggiungi</button>
+    </form>
+
     <div class="pulsanti">
       <button id="start" type="button" class="pulsante start">Start</button>
       <button id="stop" type="button" class="pulsante stop">Stop</button>
@@ -30,6 +37,19 @@
     </section>
 
     <p id="messaggio" class="messaggio" role="alert"></p>
+
+    <section class="motivazione">
+      <button id="motivami" type="button" class="pulsante secondario">Motivami</button>
+      <p id="frase" class="frase" aria-live="polite" hidden></p>
+    </section>
+
+    <a class="pulsante spotify" href="https://open.spotify.com" target="_blank" rel="noopener">
+      Apri Spotify
+    </a>
+
+    <a class="pulsante youtube" href="https://www.youtube.com" target="_blank" rel="noopener">
+      Apri YouTube
+    </a>
   </main>
 
   <script src="tracker.js"></script>
