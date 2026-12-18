@@ -6,8 +6,23 @@ const pulsanteStop = document.getElementById("stop");
 const testoMateria = document.getElementById("materia-attiva");
 const testoTempo = document.getElementById("tempo");
 const testoMessaggio = document.getElementById("messaggio");
+const moduloMateria = document.getElementById("nuova-materia");
+const campoMateria = document.getElementById("nome-materia");
 
 let timer = null;
+
+// Riempie il menu a tendina con tutte le materie, mantenendo la scelta attuale.
+function aggiornaMaterie(daSelezionare = selettore.value) {
+  const materie = elencoMaterie();
+  selettore.replaceChildren(
+    ...materie.map((materia) => {
+      const opzione = document.createElement("option");
+      opzione.textContent = materia;
+      return opzione;
+    })
+  );
+  if (materie.includes(daSelezionare)) selettore.value = daSelezionare;
+}
 
 function mostraMessaggio(testo) {
   testoMessaggio.textContent = testo;
@@ -61,6 +76,27 @@ pulsanteStop.addEventListener("click", () => {
   }
 });
 
+const pulsanteMotivami = document.getElementById("motivami");
+const testoFrase = document.getElementById("frase");
+
+pulsanteMotivami.addEventListener("click", () => {
+  testoFrase.textContent = fraseMotivazionale(testoFrase.textContent || null);
+  testoFrase.hidden = false;
+});
+
+moduloMateria.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  try {
+    const nome = aggiungiMateria(campoMateria.value);
+    // Se una sessione è in corso il menu resta sulla materia attiva.
+    aggiornaMaterie(sessioneAttiva() ? selettore.value : nome);
+    campoMateria.value = "";
+    mostraMessaggio("");
+  } catch (errore) {
+    mostraMessaggio(errore.message);
+  }
+});
+
 // Il telefono può sospendere il timer quando la pagina è in background:
 // al ritorno si ricalcola subito il tempo dall'orario di inizio salvato.
 document.addEventListener("visibilitychange", () => {
@@ -68,6 +104,10 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // Se la pagina è aperta in un'altra scheda, resta allineata.
-window.addEventListener("storage", aggiornaPagina);
+window.addEventListener("storage", () => {
+  aggiornaMaterie();
+  aggiornaPagina();
+});
 
+aggiornaMaterie();
 aggiornaPagina();
