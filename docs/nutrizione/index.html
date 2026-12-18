@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e6b4a">
+  <title>Il tuo piano: calorie, allenamento e spesa</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="contenitore">
+    <header>
+      <h1>Il tuo piano</h1>
+      <p class="sottotitolo">Calorie, allenamento, pasti e spesa in base al tuo corpo.</p>
+    </header>
+
+    <form id="profilo" class="scheda modulo" novalidate>
+      <fieldset class="sesso">
+        <legend>Sesso</legend>
+        <label class="scelta"><input type="radio" name="sesso" value="maschio" required> Uomo</label>
+        <label class="scelta"><input type="radio" name="sesso" value="femmina"> Donna</label>
+      </fieldset>
+
+      <div class="griglia-numeri">
+        <label>Età
+          <span class="campo-unita"><input name="eta" type="number" inputmode="numeric" min="18" max="100" step="1" required><span>anni</span></span>
+        </label>
+        <label>Peso
+          <span class="campo-unita"><input name="peso" type="number" inputmode="decimal" min="35" max="300" step="0.1" required><span>kg</span></span>
+        </label>
+        <label>Altezza
+          <span class="campo-unita"><input name="altezza" type="number" inputmode="numeric" min="130" max="230" step="1" required><span>cm</span></span>
+        </label>
+      </div>
+
+      <label>Quanto ti muovi
+        <select name="attivita" required></select>
+      </label>
+
+      <label>Obiettivo
+        <select name="obiettivo" required></select>
+      </label>
+
+      <label class="spunta"><input type="checkbox" name="vegetariano"> Solo ricette vegetariane</label>
+
+      <button type="submit" class="pulsante principale">Calcola il mio piano</button>
+      <p id="errore" class="errore" role="alert"></p>
+    </form>
+
+    <div id="risultati" hidden>
+      <nav class="schede-nav" aria-label="Sezioni del piano">
+        <a href="#sezione-calorie">Calorie</a>
+        <a href="#sezione-allenamento">Allenamento</a>
+        <a href="#sezione-pasti">Pasti</a>
+        <a href="#sezione-spesa">Spesa</a>
+        <a href="#sezione-supermercati">Supermercati</a>
+      </nav>
+
+      <section id="sezione-calorie" class="scheda">
+        <h2>Calorie</h2>
+        <div class="target">
+          <span id="target-kcal" class="target-numero"></span>
+          <span class="target-unita">kcal al giorno</span>
+          <span id="target-obiettivo" class="target-obiettivo"></span>
+        </div>
+        <dl id="dettagli-calorie" class="dettagli"></dl>
+        <h3>Macronutrienti</h3>
+        <div id="macro" class="macro"></div>
+        <ul id="avvisi" class="avvisi"></ul>
+      </section>
+
+      <section id="sezione-allenamento" class="scheda">
+        <h2>Movimento</h2>
+        <ul id="consigli-movimento" class="elenco"></ul>
+        <h3>Il tuo piano settimanale</h3>
+        <div id="piano-allenamento" class="giorni"></div>
+      </section>
+
+      <section id="sezione-pasti" class="scheda">
+        <h2>Pasti di oggi</h2>
+        <p class="nota">Le porzioni sono già calcolate sul tuo target. Premi «Cambia» per un altro piatto.</p>
+        <div id="pasti" class="pasti"></div>
+        <p id="totale-pasti" class="totale"></p>
+      </section>
+
+      <section id="sezione-spesa" class="scheda">
+        <h2>Lista della spesa per 7 giorni</h2>
+        <p class="nota">Le ricette ruotano ogni giorno partendo dai piatti di oggi.</p>
+        <div id="spesa"></div>
+        <div id="totale-spesa" class="riepilogo-spesa"></div>
+        <p class="nota">Prezzi medi indicativi dei supermercati italiani: variano tra catene, marche e città.</p>
+      </section>
+
+      <section id="sezione-supermercati" class="scheda">
+        <h2>Supermercati vicini</h2>
+        <button id="usa-posizione" type="button" class="pulsante principale">Usa la mia posizione</button>
+        <form id="cerca-luogo" class="riga-cerca">
+          <label class="visualmente-nascosto" for="luogo">Città o indirizzo</label>
+          <input id="luogo" type="search" placeholder="oppure scrivi città o indirizzo" autocomplete="street-address" enterkeyhint="search">
+          <button type="submit" class="pulsante secondario">Cerca</button>
+        </form>
+        <label class="raggio">Distanza massima
+          <select id="raggio">
+            <option value="1000">1 km</option>
+            <option value="2000" selected>2 km</option>
+            <option value="5000">5 km</option>
+          </select>
+        </label>
+        <p id="stato-mappa" class="nota" role="status"></p>
+        <div id="mappa" class="mappa" hidden></div>
+        <ol id="elenco-supermercati" class="supermercati"></ol>
+        <p class="nota">La posizione viene inviata solo a OpenStreetMap per cercare i negozi e non viene salvata.
+          Dati dei negozi © contributori di OpenStreetMap.</p>
+      </section>
+    </div>
+
+    <footer class="avvertenza">
+      <p><strong>Importante:</strong> sono indicazioni generali calcolate con formule standard, non un parere medico.
+        Se hai problemi di salute, sei in gravidanza o prendi farmaci, parlane con il tuo medico prima di cambiare
+        alimentazione o allenamento.</p>
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="calcoli.js"></script>
+  <script src="dati.js"></script>
+  <script src="pasti.js"></script>
+  <script src="supermercati.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
