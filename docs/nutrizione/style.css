@@ -1,0 +1,737 @@
+/* Pensato prima per il telefono: gli stili di base sono per schermi stretti,
+   le media query in fondo adattano la pagina agli schermi più larghi. */
+
+:root {
+  --sfondo: #f3f6f4;
+  --superficie: #ffffff;
+  --testo: #18201c;
+  --testo-tenue: #56635c;
+  --bordo: #d3ddd7;
+  --primario: #1e6b4a;
+  --primario-chiaro: #e3f1ea;
+  --avviso: #8a5a00;
+  --avviso-sfondo: #fff4dc;
+  --errore: #b3261e;
+  --proteine: #2f6fb3;
+  --carboidrati: #c58a12;
+  --grassi: #b4475c;
+  --raggio: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sfondo: #111513;
+    --superficie: #1b211e;
+    --testo: #eaf1ed;
+    --testo-tenue: #a2b0a8;
+    --bordo: #313b36;
+    --primario: #6cc59a;
+    --primario-chiaro: #1f3a2d;
+    --avviso: #f1c56b;
+    --avviso-sfondo: #3a2f17;
+    --errore: #f08079;
+    --proteine: #7fb0e6;
+    --carboidrati: #e5b34e;
+    --grassi: #e48497;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--sfondo);
+  color: var(--testo);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.contenitore {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--primario);
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+}
+
+h3 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.0625rem;
+}
+
+.sottotitolo,
+.nota {
+  margin: 0;
+  color: var(--testo-tenue);
+}
+
+.nota {
+  font-size: 0.9375rem;
+}
+
+.scheda {
+  padding: 1.25rem 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  scroll-margin-top: 4rem;
+}
+
+#risultati {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+#risultati[hidden] {
+  display: none;
+}
+
+/* Modulo */
+
+.modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modulo label,
+.raggio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend {
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.sesso {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.sesso legend {
+  grid-column: 1 / -1;
+}
+
+.modulo .scelta {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  font-weight: 500;
+  background: var(--sfondo);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  cursor: pointer;
+}
+
+.modulo .scelta:has(input:checked) {
+  color: var(--primario);
+  background: var(--primario-chiaro);
+  border-color: var(--primario);
+}
+
+.griglia-numeri {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.campo-unita {
+  display: flex;
+  align-items: center;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+}
+
+.campo-unita:focus-within {
+  outline: 3px solid var(--primario);
+  outline-offset: 1px;
+}
+
+.campo-unita input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.campo-unita span {
+  padding-right: 0.625rem;
+  font-weight: 400;
+  color: var(--testo-tenue);
+  font-size: 0.9375rem;
+}
+
+/* font-size di almeno 16px evita lo zoom automatico su iPhone */
+input,
+select {
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: var(--testo);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+}
+
+.modulo .spunta {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.625rem;
+  font-weight: 500;
+}
+
+.spunta input {
+  width: 1.375rem;
+  height: 1.375rem;
+  min-height: 0;
+  accent-color: var(--primario);
+}
+
+.errore {
+  margin: 0;
+  color: var(--errore);
+}
+
+.errore:empty {
+  display: none;
+}
+
+/* Pulsanti */
+
+.pulsante {
+  min-height: 3rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-weight: 700;
+  border-radius: var(--raggio);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.pulsante.principale {
+  min-height: 3.25rem;
+  color: #ffffff;
+  background: var(--primario);
+  border: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pulsante.principale {
+    color: #0d1f16;
+  }
+}
+
+.pulsante.secondario {
+  color: var(--primario);
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+}
+
+.pulsante.piccolo {
+  min-height: 2.5rem;
+  font-size: 0.9375rem;
+}
+
+.pulsante:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+input:focus-visible,
+select:focus-visible,
+.pulsante:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--primario);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--primario);
+}
+
+/* Navigazione tra le sezioni: resta in alto mentre si scorre */
+
+.schede-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem;
+  padding: 0.625rem 1rem;
+  overflow-x: auto;
+  background: var(--sfondo);
+  border-bottom: 1px solid var(--bordo);
+  scrollbar-width: none;
+}
+
+.schede-nav a {
+  flex: none;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--superficie);
+  border: 1px solid var(--bordo);
+  border-radius: 999px;
+}
+
+/* Calorie */
+
+.target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  text-align: center;
+  background: var(--primario-chiaro);
+  border-radius: var(--raggio);
+}
+
+.target-numero {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--primario);
+  font-variant-numeric: tabular-nums;
+}
+
+.target-obiettivo {
+  margin-top: 0.25rem;
+  color: var(--testo-tenue);
+}
+
+.dettagli {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  margin: 1rem 0 0;
+}
+
+.dettagli dt {
+  color: var(--testo-tenue);
+}
+
+.dettagli dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.macro-riga {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-barra {
+  height: 0.625rem;
+  overflow: hidden;
+  background: var(--sfondo);
+  border-radius: 999px;
+}
+
+.macro-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.avvisi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.avvisi:empty {
+  display: none;
+}
+
+.avvisi li {
+  padding: 0.75rem;
+  color: var(--avviso);
+  background: var(--avviso-sfondo);
+  border-radius: 10px;
+}
+
+/* Allenamento */
+
+.elenco {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.elenco li + li {
+  margin-top: 0.375rem;
+}
+
+.giorni {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+details {
+  background: var(--sfondo);
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: "▾";
+  color: var(--testo-tenue);
+  transition: transform 0.2s;
+}
+
+details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.giorno-nome {
+  font-weight: 700;
+}
+
+.giorno-titolo {
+  flex: 1;
+  color: var(--testo-tenue);
+  font-size: 0.9375rem;
+}
+
+.etichetta-tipo {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+}
+
+.tipo-forza { background: var(--proteine); }
+.tipo-cardio { background: var(--grassi); }
+.tipo-attivo,
+.tipo-equilibrio { background: var(--carboidrati); }
+.tipo-riposo { background: var(--bordo); }
+
+details > ul,
+details > ol,
+details > .corpo-pasto {
+  margin: 0;
+  padding: 0 0.875rem 0.875rem 2.25rem;
+}
+
+details > .corpo-pasto {
+  padding-left: 0.875rem;
+}
+
+/* Pasti */
+
+.pasti {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.pasto {
+  padding: 0.875rem;
+  background: var(--sfondo);
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+}
+
+.pasto-testa {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pasto-tipo {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primario);
+}
+
+.pasto-nome {
+  margin: 0.125rem 0 0;
+  font-size: 1.0625rem;
+}
+
+.pasto-valori {
+  margin: 0.5rem 0;
+  font-size: 0.9375rem;
+  color: var(--testo-tenue);
+  font-variant-numeric: tabular-nums;
+}
+
+.pasto details {
+  background: var(--superficie);
+}
+
+.corpo-pasto ul,
+.corpo-pasto ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.totale {
+  margin: 1rem 0 0;
+  font-weight: 600;
+}
+
+/* Spesa */
+
+.categoria-spesa h3 {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+  color: var(--testo-tenue);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.voci-spesa {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voce-spesa {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.25rem 0.75rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--bordo);
+}
+
+.voce-spesa input {
+  width: 1.375rem;
+  height: 1.375rem;
+  min-height: 0;
+  margin-top: 0.125rem;
+  accent-color: var(--primario);
+}
+
+.voce-spesa:has(input:checked) .voce-testo {
+  color: var(--testo-tenue);
+  text-decoration: line-through;
+}
+
+.voce-quantita {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--testo-tenue);
+}
+
+.voce-prezzo {
+  font-variant-numeric: tabular-nums;
+}
+
+.riepilogo-spesa {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 1rem;
+  margin: 1rem 0 0.75rem;
+  padding: 1rem;
+  background: var(--primario-chiaro);
+  border-radius: var(--raggio);
+  font-variant-numeric: tabular-nums;
+}
+
+.riepilogo-spesa strong {
+  text-align: right;
+}
+
+/* Supermercati */
+
+#sezione-supermercati {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#sezione-supermercati h2 {
+  margin-bottom: 0;
+}
+
+.riga-cerca {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.riga-cerca input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mappa {
+  height: 18rem;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+}
+
+.supermercati {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.supermercato {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.75rem;
+  background: var(--sfondo);
+  border: 1px solid var(--bordo);
+  border-radius: 10px;
+}
+
+.supermercato-nome {
+  font-weight: 700;
+}
+
+.supermercato-info {
+  grid-column: 1;
+  font-size: 0.875rem;
+  color: var(--testo-tenue);
+}
+
+.supermercato a {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--bordo);
+  border-radius: 999px;
+  background: var(--superficie);
+}
+
+.avvertenza {
+  padding: 1rem;
+  font-size: 0.9375rem;
+  color: var(--testo-tenue);
+  border-top: 1px solid var(--bordo);
+}
+
+.avvertenza p {
+  margin: 0;
+}
+
+.visualmente-nascosto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Schermi più larghi */
+
+@media (min-width: 40rem) {
+  .contenitore {
+    padding-top: 2.5rem;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+  }
+
+  .scheda {
+    padding: 1.5rem;
+  }
+
+  .schede-nav {
+    margin: 0;
+    border-radius: var(--raggio);
+    border: 1px solid var(--bordo);
+  }
+
+  .mappa {
+    height: 24rem;
+  }
+}
